@@ -1,0 +1,5 @@
+(library
+ (name ppx_enumerate_test)
+ (libraries base expect_test_helpers_base ppx_enumerate_lib)
+ (preprocess
+  (pps ppx_jane -compare-require-explicit-locality)))

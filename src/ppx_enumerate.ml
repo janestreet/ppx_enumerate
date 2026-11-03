@@ -333,7 +333,11 @@ let enumerate =
          str_args
          (fun ~loc ~path:_ (_rec, tds) no_exhaustiveness_check ->
             match tds with
-            | [ td ] -> enum_of_td ~exhaust_check:(not no_exhaustiveness_check) td
+            | [ td ] ->
+              enum_of_td ~exhaust_check:(not no_exhaustiveness_check) td
+              |> Ppxlib_jane.suppress_imprecise_kind_annotation_warning_in_structure
+                   ~loc
+                   tds
             | _ ->
               Location.raise_errorf
                 ~loc
@@ -341,7 +345,9 @@ let enumerate =
     ~sig_type_decl:
       (Deriving.Generator.make
          Deriving.Args.(empty +> flag "portable")
-         (fun ~loc ~path tds portable -> sig_of_tds ~loc ~path tds ~portable))
+         (fun ~loc ~path ((_, tds) as input) portable ->
+           sig_of_tds ~loc ~path input ~portable
+           |> Ppxlib_jane.suppress_imprecise_kind_annotation_warning_in_signature ~loc tds))
 ;;
 
 let () =
