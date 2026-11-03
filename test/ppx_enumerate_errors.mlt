@@ -1,0 +1,122 @@
+open Ppx_enumerate_lib.Export
+
+let _ = [%all: int -> int]
+
+[%%expect
+  {|
+Line _, characters _-_:
+Error: ppx_enumerate: unsupported type
+|}]
+
+let _ = [%all: _]
+
+[%%expect
+  {|
+Line _, characters _-_:
+Error: ppx_enumerate: unsupported type
+|}]
+
+module _ = struct
+  type t = .. [@@deriving enumerate]
+end
+
+[%%expect
+  {|
+Line _, characters _-_:
+Error: ppx_enumerate: open types not supported
+|}]
+
+let _ = [%all: [> `A | `B ]]
+
+[%%expect
+  {|
+Line _, characters _-_:
+Error: ppx_enumerate: unsupported type
+|}]
+
+let _ = [%all: [< `A | `B ]]
+
+[%%expect
+  {|
+Line _, characters _-_:
+Error: ppx_enumerate: unsupported type
+|}]
+
+module _ = struct
+  type a = bool
+  and b = bool [@@deriving enumerate]
+end
+
+[%%expect
+  {|
+Line _, characters _-_:
+Error: only one type at a time is support by ppx_enumerate
+|}]
+
+let _ = [%all: 'a]
+
+[%%expect
+  {|
+Line _, characters _-_:
+Error: Unbound value _all_of_a
+|}]
+
+module _ = struct
+  type t = bool as 'a [@@deriving enumerate]
+end
+
+[%%expect
+  {|
+Line _, characters _-_:
+Error: ppx_enumerate: unsupported type
+|}]
+
+let _ = [%all: [ `Leaf | `Node of 'a * 'a ] as 'a]
+
+[%%expect
+  {|
+Line _, characters _-_:
+Error: ppx_enumerate: unsupported type
+|}]
+
+module _ = struct
+  type _ t =
+    | Int : int t
+    | Bool : bool t
+  [@@deriving enumerate]
+end
+
+[%%expect
+  {|
+Line _, characters _-_:
+Error: The constructor Bool has type bool t
+       but an expression was expected of type int t
+       Type bool is not compatible with type int
+|}]
+
+module _ = struct
+  type _ t =
+    | Int : (int[@enumerate.custom []]) t
+    | Bool : bool t
+  [@@deriving enumerate]
+end
+
+[%%expect
+  {|
+Line _, characters _-_:
+Error: Attribute `enumerate.custom' was not used
+|}]
+
+module _ = struct
+  [@@@warning "-unused-type-declaration"]
+  [@@@warning "-unused-constructor"]
+
+  type a =
+    | A
+    | B
+
+  let all_of_a = 1
+  let _ = [%all: a]
+end
+
+[%%expect {| |}]
